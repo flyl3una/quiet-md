@@ -22,6 +22,9 @@ mod releases;
 mod guides;
 mod clipboard;
 mod cloud;
+#[cfg(not(any(target_family = "wasm", target_os = "ios")))]
+mod s3;
+mod sync_status;
 #[cfg(feature = "devtools")]
 mod devtools;
 /// Without the `devtools` feature (release builds) nothing reads FDL_SCRIPT;
@@ -255,6 +258,8 @@ fn start(existed: bool, scripted: bool, background: bool, opening: impl FnOnce()
     app::set_menus(cx);
     update::init(cx);
     cloud::init(cx);
+    #[cfg(not(any(target_family = "wasm", target_os = "ios")))]
+    s3::init(cx);
     usage::init(cx);
     devtools::before_windows();
     // Started at login (autostart, #486): no window, only the tray icon or the Dock, unless something
